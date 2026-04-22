@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .chart-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+        gap: 30px;
+        padding: 20px 0;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    .chart-box {
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        height: 450px; /* Set a fixed height for all charts */
+    }
+</style>
+
+<div class="chart-grid">
+    <div id="chart-container" class="chart-box"></div>
+    <div id="chart-container-4" class="chart-box"></div>
+    <div id="chart-container-2" class="chart-box"></div>
+    <div id="chart-container-3" class="chart-box"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/highcharts@11.4.8/highcharts.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/exporting.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/export-data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/accessibility.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/drilldown.js"></script>
+
+<script>
+    // Pass the JSON data from Django safely into JavaScript
+    var seriesData = JSON.parse('{{ chart_data|escapejs }}');
+    var runsCategories = JSON.parse('{{ runs_categories|escapejs }}');
+    var runsSeries = JSON.parse('{{ runs_series|escapejs }}');
+    var drilldownMain = JSON.parse('{{ drilldown_main|escapejs }}');
+    var drilldownSeries = JSON.parse('{{ drilldown_series|escapejs }}');
+
+document.addEventListener('DOMContentLoaded', function () {
+    console.log("Initializing Highcharts...");
+    
+    // Create the chart 1
+    try {
+        var chart = Highcharts.chart('chart-container', {
+            chart: {
+                type: 'pie'
+            },
+            title: {
+                text: 'IPL Team Wins',
+                style: {
+                    fontWeight: 'bold'
+                }
+            },
+            subtitle: {
+                text: 'Based on CSV Data'
+            },
+            accessibility: {
+                announceNewData: {
+                    enabled: true
+                },
+                point: {
+                    valueSuffix: ' wins'
+                }
+            },
+            plotOptions: {
+                pie: {
+                    borderRadius: 5,
+                    borderWidth: 1,
+                    borderColor: '#ffffff',
+                    dataLabels: {
+                        enabled: true,
+                        format: '<b>{point.name}</b>: {point.y}',
+                        style: {
+                            fontSize: '1em',
+                            textOutline: 'none',
+                            color: '#333333'
+                        },
+                        connectorColor: '#888',
+                        connectorWidth: 1
+                    },
+                    states: {
+                        inactive: {
+                            opacity: 0.8
+                        }
+                    }
+                }
+            },
+            tooltip: {
+                headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
+                pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' +
+                    '<b>{point.y} wins</b><br/>'
+            },
+            series: [{
+                name: 'Teams',
+                colorByPoint: true,
+                data: seriesData
+            }]
+        });
+        console.log("Highcharts initialization returned:", chart);
+// chart 2
+    Highcharts.chart('chart-container-2', {
+        chart: {
+            type: 'column'
+        },
+        title: {
+            text: 'IPL Team Wins - Column View'
+        },
+        subtitle: {
+            text: 'Source: ipl_wins.csv'
+        },
+        xAxis: {
+            type: 'category',
+            title: {
+                text: 'Teams'
+            }
+        },
+        yAxis: {
+            min: 0,
+            title: {
+                text: 'Total Wins'
+            }
+        },
+        legend: {
+            enabled: false
+        },
+        tooltip: {
+            pointFormat: 'Total wins: <b>{point.y}</b>'
+        },
+        plotOptions: {
+            column: {
+                borderRadius: 5,
+                colorByPoint: true,
+                dataLabels: {
+                    enabled: true,
+                    format: '{point.y}'
+                }
+            }
+        },
+        series: [{
+            name: 'Wins',
+            data: seriesData
+        }]
+    });
+// chart 3
+    Highcharts.chart('chart-container-3', {
+
+    title: {
+        text: 'IPL Total Runs Per Season',
+        align: 'left'
+    },
+
+    subtitle: {
+        text: 'Source: ipl_total_runs_per_season.csv',
+        align: 'left'
+    },
+
+    yAxis: {
+        title: {
+            text: 'Total Runs'
+        }
+    },
+
+    xAxis: {
+        categories: runsCategories,
+        accessibility: {
+            rangeDescription: 'Range: 2013 to 2023'
+        }
+    },
+
+    legend: {
+        layout: 'vertical',
+        align: 'right',
+        verticalAlign: 'middle'
+    },
+
+    plotOptions: {
+        series: {
+            label: {
+                connectorAllowed: false
+            }
+        }
+    },
+
+    series: runsSeries,
+
+    responsive: {
+        rules: [{
+            condition: {
+                maxWidth: 500
+            },
+            chartOptions: {
+                legend: {
+                    layout: 'horizontal',
+                    align: 'center',
+                    verticalAlign: 'bottom'
+                }
+            }
+        }]
+    }
+
+});
+
+// chart 4
+    Highcharts.chart('chart-container-4', {
+        chart: {
+            type: 'column'
+        },
+        title: {
+            text: 'Total Runs per Team (Drilldown by Season)',
+            align: 'left'
+        },
+        subtitle: {
+            text: 'Click the columns to view runs by season. Source: ipl_total_runs_per_season.csv',
+            align: 'left'
+        },
+        accessibility: {
+            announceNewData: {
+                enabled: true
+            }
+        },
+        xAxis: {
+            type: 'category'
+        },
+        yAxis: {
+            title: {
+                text: 'Total Runs'
+            }
+        },
+        legend: {
+            enabled: false
+        },
+        plotOptions: {
+            series: {
+                borderWidth: 0,
+                dataLabels: {
+                    enabled: true,
+                    format: '{point.y}'
+                }
+            }
+        },
+        tooltip: {
+            headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
+            pointFormat: '<span style="color:{point.color}">{point.name}</span>: <b>{point.y}</b> runs<br/>'
+        },
+        series: [
+            {
+                name: 'Teams',
+                colorByPoint: true,
+                data: drilldownMain
+            }
+        ],
+        drilldown: {
+            breadcrumbs: {
+                position: {
+                    align: 'right'
+                }
+            },
+            series: drilldownSeries
+        }
+    });
+
+    } catch(e) {
+        console.error("Error during Highcharts init:", e);
+    }
+});
+
+</script>
+
+{% endblock %}

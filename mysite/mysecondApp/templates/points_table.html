@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-blue: #0b2a5b;
+        --secondary-blue: #1e4fa3;
+        --accent-blue: #00ccff;
+        --kkr: #3a225d;
+        --srh: #f7a721;
+        --rr: #254aa5;
+        --rcb: #d11d26;
+        --csk: #ffff3c;
+        --dc: #0078bc;
+        --lsg: #0057e2;
+        --gt: #1c1c1c;
+        --pbks: #ed1b24;
+        --mi: #004ba0;
+    }
+
+    .points-table-container {
+        max-width: 1100px;
+        margin: 40px auto;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        overflow: hidden;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .table-header {
+        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+        color: white;
+        padding: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .table-header h2 {
+        margin: 0;
+        font-size: 24px;
+        letter-spacing: 1px;
+    }
+
+    .ipl-logo-small {
+        height: 40px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    th {
+        background-color: #f8f9fa;
+        color: #666;
+        font-weight: 600;
+        text-transform: uppercase;
+        padding: 15px;
+        text-align: center;
+        border-bottom: 2px solid #eee;
+    }
+
+    td {
+        padding: 15px;
+        text-align: center;
+        border-bottom: 1px solid #eee;
+        color: #333;
+        transition: background 0.3s;
+    }
+
+    tr:hover td {
+        background-color: #f0f7ff;
+    }
+
+    .team-cell {
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-weight: 600;
+    }
+
+    .team-color-strip {
+        width: 5px;
+        height: 30px;
+        border-radius: 3px;
+    }
+
+    .pos-cell {
+        font-weight: bold;
+        color: var(--primary-blue);
+    }
+
+    .pts-cell {
+        font-weight: 800;
+        color: #2c3e50;
+    }
+
+    .form-indicator {
+        display: inline-flex;
+        gap: 5px;
+    }
+
+    .form-dot {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        color: white;
+        font-weight: bold;
+    }
+
+    .form-w { background-color: #28a745; }
+    .form-l { background-color: #dc3545; }
+    .form-n { background-color: #6c757d; }
+
+    .nrr-positive { color: #28a745; font-weight: 600; }
+    .nrr-negative { color: #dc3545; font-weight: 600; }
+
+    .KKR-strip { background-color: var(--kkr); }
+    .SRH-strip { background-color: var(--srh); }
+    .RR-strip { background-color: var(--rr); }
+    .RCB-strip { background-color: var(--rcb); }
+    .CSK-strip { background-color: var(--csk); }
+    .DC-strip { background-color: var(--dc); }
+    .LSG-strip { background-color: var(--lsg); }
+    .GT-strip { background-color: var(--gt); }
+    .PBKS-strip { background-color: var(--pbks); }
+    .MI-strip { background-color: var(--mi); }
+
+    .team-badge {
+        width: 35px;
+        height: 35px;
+        background: #eee;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        color: #555;
+        border: 1px solid #ddd;
+    }
+
+    .playoff-qualifier {
+        background-color: rgba(40, 167, 69, 0.05);
+    }
+
+    .top-four-label {
+        font-size: 10px;
+        background: #28a745;
+        color: white;
+        padding: 2px 6px;
+        border-radius: 10px;
+        margin-left: 10px;
+        vertical-align: middle;
+    }
+</style>
+
+<div class="points-table-container">
+    <div class="table-header">
+        <h2>{{ title }}</h2>
+        <img src="{% static 'images/ipl.logo/IPL_LOGO_CORPORATE_2024.png' %}" alt="IPL Logo" class="ipl-logo-small">
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Pos</th>
+                <th style="text-align: left;">Team</th>
+                <th>P</th>
+                <th>W</th>
+                <th>L</th>
+                <th>NR</th>
+                <th>NRR</th>
+                <th>For</th>
+                <th>Against</th>
+                <th>Pts</th>
+                <th>Recent Form</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for team in points_data %}
+            <tr class="{% if forloop.counter <= 4 %}playoff-qualifier{% endif %}">
+                <td class="pos-cell">{{ team.Position }}</td>
+                <td>
+                    <div class="team-cell">
+                        <div class="team-color-strip 
+                            {% if 'KKR' in team.Team %}KKR-strip{% elif 'SRH' in team.Team %}SRH-strip{% elif 'RR' in team.Team %}RR-strip{% elif 'RCB' in team.Team %}RCB-strip{% elif 'CSK' in team.Team %}CSK-strip{% elif 'DC' in team.Team %}DC-strip{% elif 'LSG' in team.Team %}LSG-strip{% elif 'GT' in team.Team %}GT-strip{% elif 'PBKS' in team.Team %}PBKS-strip{% elif 'MI' in team.Team %}MI-strip{% endif %}">
+                        </div>
+                        {{ team.Team }}
+                        {% if forloop.counter <= 4 %}
+                            <span class="top-four-label">Q</span>
+                        {% endif %}
+                    </div>
+                </td>
+                <td>{{ team.Played }}</td>
+                <td>{{ team.Won }}</td>
+                <td>{{ team.Lost }}</td>
+                <td>{{ team.No_Result }}</td>
+                <td class="{% if '-' not in team.Net_Run_Rate %}nrr-positive{% else %}nrr-negative{% endif %}">
+                    {{ team.Net_Run_Rate }}
+                </td>
+                <td>{{ team.For }}</td>
+                <td>{{ team.Against }}</td>
+                <td class="pts-cell">{{ team.Points }}</td>
+                <td>
+                    <div class="form-indicator">
+                        {% with form=team.Recent_Form %}
+                            {% for res in form.split %}
+                                <div class="form-dot form-{{ res|lower }}">
+                                    {{ res }}
+                                </div>
+                            {% endfor %}
+                        {% endwith %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div style="max-width: 1100px; margin: 20px auto; color: #777; font-size: 12px; padding: 0 10px;">
+    <p>* P: Played, W: Won, L: Lost, NR: No Result, NRR: Net Run Rate, Pts: Points</p>
+    <p>* Top 4 teams qualify for Playoffs.</p>
+</div>
+{% endblock %}

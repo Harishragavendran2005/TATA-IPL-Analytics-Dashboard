@@ -1,0 +1,323 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .matches-page-container {
+        max-width: 1100px;
+        margin: 40px auto;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        padding: 30px;
+    }
+
+    .matches-header-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .filter-group select {
+        padding: 10px 15px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        margin-right: 15px;
+        font-family: inherit;
+        background: white;
+        min-width: 150px;
+        outline: none;
+    }
+
+    .download-btn {
+        padding: 10px 20px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        background: white;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+    }
+
+    .match-row {
+        display: flex;
+        margin-bottom: 25px;
+        position: relative;
+    }
+
+    /* Left Column: Timeline */
+    .match-time-col {
+        width: 180px;
+        padding-right: 30px;
+        position: relative;
+        text-align: left;
+    }
+
+    .timeline-line {
+        position: absolute;
+        right: 0;
+        top: 15px;
+        bottom: -40px; /* extends to the next item */
+        border-right: 2px dashed #444;
+    }
+
+    /* Hide the line for the last visible item */
+    .match-row.last-visible .timeline-line {
+        display: none;
+    }
+
+    .timeline-dot {
+        position: absolute;
+        right: -4px;
+        top: 15px;
+        width: 10px;
+        height: 10px;
+        background: #f15a24;
+        border-radius: 50%;
+        z-index: 2;
+    }
+
+    .match-badge {
+        display: inline-block;
+        border: 1px solid #f15a24;
+        color: #f15a24;
+        padding: 2px 8px;
+        font-size: 11px;
+        font-weight: bold;
+        border-radius: 3px;
+        margin-bottom: 15px;
+        position: relative;
+    }
+
+    /* Small orange line connecting badge to dot */
+    .match-badge::after {
+        content: '';
+        position: absolute;
+        right: -25px;
+        top: 50%;
+        width: 25px;
+        height: 1px;
+        background: #f15a24;
+    }
+
+    .match-date {
+        font-size: 18px;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 5px;
+    }
+
+    .match-time {
+        font-size: 12px;
+        color: #777;
+    }
+
+    /* Right Column: Match Box */
+    .match-info-box {
+        flex-grow: 1;
+        padding-left: 30px;
+    }
+
+    .match-card {
+        border-bottom: 1px solid #eee;
+        padding-bottom: 20px;
+    }
+
+    .match-row.last-visible .match-card {
+        border-bottom: none;
+    }
+
+    .match-venue {
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 15px;
+    }
+
+    .match-teams-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .team-display {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-weight: 600;
+        font-size: 14px;
+        width: 250px;
+    }
+
+    .team-home {
+        justify-content: flex-end;
+        text-align: right;
+    }
+
+    .team-away {
+        justify-content: flex-start;
+        text-align: left;
+    }
+
+    .team-logo-small {
+        width: 45px;
+        height: 45px;
+        object-fit: contain;
+        background: #f9f9f9;
+        border-radius: 50%;
+        padding: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .vs-text {
+        font-weight: bold;
+        color: #aaa;
+        font-size: 18px;
+        font-style: italic;
+    }
+
+    .match-actions {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-left: auto;
+    }
+
+    .ticket-icon {
+        color: #888;
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    .ticket-icon:hover {
+        color: #f15a24;
+    }
+
+    .btn-match-centre {
+        background: #f15a24;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 20px 5px 20px 5px; /* angled look */
+        font-weight: bold;
+        font-size: 13px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .btn-match-centre:hover {
+        background: #d1461a;
+        transform: scale(1.05);
+    }
+</style>
+
+<div class="matches-page-container">
+    
+    <div class="matches-header-controls">
+        <div class="filter-group">
+            <select id="teamFilter">
+                <option value="all">ALL TEAMS</option>
+                {% for t in teams %}
+                    <option value="{{ t.short_name }}">{{ t.name }}</option>
+                {% endfor %}
+            </select>
+            <select id="venueFilter">
+                <option value="all">ALL VENUES</option>
+                {% for v in venues %}
+                    <option value="{{ v }}">{{ v }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="download-btn">Download <i class="fas fa-download"></i></button>
+    </div>
+
+    <div class="matches-list">
+        {% for match in matches %}
+        <div class="match-row" data-team1="{{ match.home_team.short_name }}" data-team2="{{ match.away_team.short_name }}" data-venue="{{ match.venue }}">
+            <!-- Timeline Column -->
+            <div class="match-time-col">
+                <div class="timeline-line"></div>
+                <div class="timeline-dot"></div>
+                <div class="match-badge">MATCH {{ match.match_no }}</div>
+                <div class="match-date">{{ match.date_display }}</div>
+                <div class="match-time"><i class="far fa-moon"></i> {{ match.time }}</div>
+            </div>
+
+            <!-- Match Information Column -->
+            <div class="match-info-box">
+                <div class="match-card">
+                    <div class="match-venue">{{ match.venue }}</div>
+                    <div class="match-teams-wrapper">
+                        
+                        <div class="team-display team-home">
+                            <img src="{% if match.home_team.logo %}{% static match.home_team.logo %}{% else %}{% static 'images/ipl.logo/wp7104495.jpg' %}{% endif %}" class="team-logo-small" alt="{{ match.home_team.name }}">
+                            <span>{{ match.home_team.name }}</span>
+                        </div>
+                        
+                        <div class="vs-text">V/S</div>
+                        
+                        <div class="team-display team-away">
+                            <span>{{ match.away_team.name }}</span>
+                            <img src="{% if match.away_team.logo %}{% static match.away_team.logo %}{% else %}{% static 'images/ipl.logo/wp7104495.jpg' %}{% endif %}" class="team-logo-small" alt="{{ match.away_team.name }}">
+                        </div>
+                        
+                        <div class="match-actions">
+                            <i class="fas fa-ticket-alt ticket-icon"></i>
+                            <button class="btn-match-centre">Match Centre</button>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const teamFilter = document.getElementById('teamFilter');
+    const venueFilter = document.getElementById('venueFilter');
+    const matchRows = document.querySelectorAll('.match-row');
+
+    function filterMatches() {
+        const selectedTeam = teamFilter.value;
+        const selectedVenue = venueFilter.value;
+
+        let lastVisibleRow = null;
+
+        matchRows.forEach(row => {
+            row.classList.remove('last-visible');
+            const team1 = row.getAttribute('data-team1');
+            const team2 = row.getAttribute('data-team2');
+            const venue = row.getAttribute('data-venue');
+
+            const teamMatch = (selectedTeam === 'all' || team1 === selectedTeam || team2 === selectedTeam);
+            const venueMatch = (selectedVenue === 'all' || venue === selectedVenue);
+
+            if (teamMatch && venueMatch) {
+                row.style.display = 'flex';
+                lastVisibleRow = row;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        if (lastVisibleRow) {
+            lastVisibleRow.classList.add('last-visible');
+        }
+    }
+
+    teamFilter.addEventListener('change', filterMatches);
+    venueFilter.addEventListener('change', filterMatches);
+
+    // Initial run to set .last-visible correctly
+    filterMatches();
+});
+</script>
+{% endblock %}

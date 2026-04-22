@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    body {
+        background-color: #19398a;
+    }
+
+    .teams-header {
+        text-align: center;
+        margin: 40px 0;
+        color: white;
+    }
+
+    .teams-header img {
+        height: 60px;
+        margin-bottom: 10px;
+    }
+
+    .teams-header h1 {
+        font-size: 48px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        margin: 0;
+        opacity: 0.1;
+        position: absolute;
+        width: 100%;
+        left: 0;
+        top: 100px;
+        pointer-events: none;
+    }
+
+    .teams-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 30px;
+        padding: 20px;
+        max-width: 1300px;
+        margin: 0 auto;
+    }
+
+    /* 3D Flip Card Container */
+    .team-card-container {
+        background-color: transparent;
+        width: 100%;
+        height: 350px;
+        perspective: 1000px; /* Remove this if you don't want the 3D effect */
+    }
+
+    /* This container is needed to position the front and back side */
+    .team-card-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        text-align: center;
+        transition: transform 0.8s;
+        transform-style: preserve-3d;
+        cursor: pointer;
+    }
+
+    /* A simple scale animation on hover */
+    .team-card-container:hover .team-card-inner {
+        transform: scale(1.05);
+    }
+
+    /* Position the front and back side */
+    .team-card-front, .team-card-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        overflow: hidden;
+        box-sizing: border-box; /* Fixes the size issue when padding is applied */
+        transition: opacity 0.5s ease;
+    }
+
+    /* Style the front side */
+    .team-card-front {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        opacity: 1;
+        z-index: 2;
+    }
+
+    /* Style the back side */
+    .team-card-back {
+        background-color: #e0e0e0; /* Light gray background like in the image */
+        color: #333;
+        display: flex;
+        flex-direction: column;
+        padding: 20px;
+        justify-content: space-between;
+        opacity: 0;
+        z-index: 1;
+    }
+
+    .team-card-container:hover .team-card-front {
+        opacity: 0;
+        z-index: 1;
+    }
+
+    .team-card-container:hover .team-card-back {
+        opacity: 1;
+        z-index: 2;
+    }
+
+    .card-top {
+        width: 100%;
+        height: 60%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+    }
+
+    .card-top::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100px;
+        background: inherit;
+        border-radius: 0 0 100% 100%;
+        transform: translateY(50%);
+    }
+
+    .card-bottom {
+        width: 100%;
+        height: 40%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding-top: 20px;
+    }
+
+    .team-logo {
+        width: 120px;
+        height: 120px;
+        object-fit: contain;
+        z-index: 2;
+        filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3));
+    }
+
+    .team-name {
+        font-weight: 700;
+        font-size: 20px;
+        color: white;
+        text-align: center;
+    }
+
+    /* Winner Back Side Styles */
+    .winner-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        font-size: 18px;
+    }
+
+    .winner-small-logo {
+        width: 30px;
+        height: 30px;
+        object-fit: contain;
+    }
+
+    .winner-trophy-container {
+        flex-grow: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .winner-trophy {
+        font-size: 80px;
+        color: #FFD700; /* Gold */
+        filter: drop-shadow(0 5px 15px rgba(0,0,0,0.2));
+    }
+
+    .no-titles {
+        font-weight: 700;
+        color: #888;
+        font-size: 24px;
+    }
+
+    .winner-years {
+        font-weight: 600;
+        font-size: 16px;
+        color: #555;
+        border-top: 1px solid #ccc;
+        padding-top: 15px;
+    }
+</style>
+
+<div class="teams-header">
+    <img src="{% static 'images/ipl.logo/IPL_LOGO_CORPORATE_2024.png' %}" alt="IPL Corporate Logo 2024">
+    <h1>TEAMS</h1>
+</div>
+
+<div class="teams-grid">
+    {% for team in teams %}
+    <div class="team-card-container">
+        <div class="team-card-inner">
+            <!-- Front of Card -->
+            <div class="team-card-front" style="background-color: {{ team.color2 }};">
+                <div class="card-top" style="background-color: {{ team.color1 }};">
+                    <img src="{% static team.logo %}" alt="{{ team.short_name }}" class="team-logo">
+                </div>
+                <div class="card-bottom">
+                    <div class="team-name">{{ team.name }}</div>
+                </div>
+            </div>
+            
+            <!-- Back of Card (Winners) -->
+            <div class="team-card-back">
+                <div class="winner-header">
+                    <img src="{% static team.logo %}" alt="{{ team.short_name }}" class="winner-small-logo">
+                    <span class="winner-team-short">{{ team.short_name }}</span>
+                </div>
+                <div class="winner-trophy-container">
+                    {% if team.titles > 0 %}
+                        <i class="fas fa-trophy winner-trophy"></i>
+                    {% else %}
+                        <div class="no-titles">No Titles Yet</div>
+                    {% endif %}
+                </div>
+                <div class="winner-years">
+                    {{ team.years }}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div style="width: 100vw; position: relative; left: 50%; right: 50%; margin-left: -50vw; margin-right: -50vw; margin-top: 40px;">
+    <img src="{% static 'images/ipl.logo/team_background.png' %}" alt="Team Background" style="width: 100%; display: block;">
+</div>
+
+<div style="height: 50px;"></div>
+
+{% endblock %}

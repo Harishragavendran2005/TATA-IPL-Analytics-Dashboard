@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+    {% load static %}
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <title>TATA IPL</title>
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            background-color: #f5f5f5;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        /* Top Bar */
+.top-bar {
+    background-color: #0a1f44;
+    color: #ccc;
+    font-size: 13px;
+    padding: 6px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.top-right a {
+    color: #ccc;
+    font-size: 16px;
+    text-decoration: none;
+}
+
+.top-right a:hover {
+    color: white;
+}
+
+/* Left section */
+.top-left {
+    display: flex;
+    gap: 10px;
+}
+
+.top-left a {
+    color: #ccc;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.top-left a:hover {
+    color: white;
+}
+
+/* Right section */
+.top-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.top-right span {
+    cursor: pointer;
+}
+
+/* Hover effect */
+.top-right span:hover {
+    color: white;
+}
+
+        .navbar {
+            background: linear-gradient(90deg, #0b2a5b, #1e4fa3);
+            padding: 12px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        /* Left */
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-left img {
+            height: 45px;
+        }
+
+        .navbar-brand {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        /* Center (Search) */
+        .nav-search {
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .nav-search input {
+            border: none;
+            padding: 6px 12px;
+            outline: none;
+            font-size: 14px;
+            width: 200px;
+        }
+
+        .nav-search button {
+            background: #00ccff;
+            border: none;
+            padding: 6px 10px;
+            cursor: pointer;
+        }
+
+        /* Right Menu */
+        .nav-center {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-center a {
+            color: white;
+            text-decoration: none;
+            font-size: 15px;
+            position: relative;
+            transition: 0.3s;
+        }
+
+        /* Hover underline */
+        .nav-center a::after {
+            content: "";
+            position: absolute;
+            width: 0;
+            height: 2px;
+            background: #00ccff;
+            left: 0;
+            bottom: -5px;
+            transition: 0.3s;
+        }
+
+        .nav-center a:hover::after {
+            width: 100%;
+        }
+
+        .nav-center a:hover {
+            color: #00ccff;
+        }
+
+        .container {
+            padding: 20px;
+            padding-bottom: 70px; /* Space for the fixed footer */
+            flex-grow: 1;
+        }
+
+        .footer {
+            background: #0b1f3a;
+            color: #ccc;
+            text-align: center;
+            padding: 15px;
+            font-size: 14px;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+    </style>
+</head>
+
+<body>
+<!-- Top Bar -->
+<div class="top-bar">
+
+    <!-- Left -->
+    <div class="top-left">
+        <a href="https://www.bcci.tv/" target="_blank">BCCI.TV</a>
+        <span>|</span>
+        <a href="https://www.wplt20.com/" target="_blank">WPL</a>
+    </div>
+
+    <!-- Right -->
+    <div class="top-right">
+    <span>Follow Us</span>
+
+    <a href="https://www.facebook.com/IPL/" target="_blank">
+        <i class="fab fa-facebook"></i>
+    </a>
+
+    <a href="https://www.instagram.com/iplt20/" target="_blank">
+        <i class="fab fa-instagram"></i>
+    </a>
+
+    <a href="https://x.com/IPL" target="_blank">
+        <i class="fab fa-x-twitter"></i>
+    </a>
+    </div>
+
+</div>
+    <!-- Navbar -->
+    <div class="navbar">
+
+        <!-- Left -->
+        <div class="nav-left">
+            <img src="{% static 'images/ipl.logo/IPL_LOGO_CORPORATE_2024.png' %}" alt="logo">
+            <span class="navbar-brand">IPL Analytics</span>
+        </div>
+
+        <!-- Center (Search) -->
+        <form class="nav-search" method="GET" action="{% url 'Search' %}">
+            <input type="text" name="q" placeholder="Search teams, matches..." required>
+            <button type="submit">🔍</button>
+        </form>
+
+        <!-- Right -->
+        <div class="nav-center">
+            <a href="/" class="{% if request.path == '/' %}active{% endif %}">Home</a>
+            <a href="/Matches/" class="{% if request.path == '/Matches/' %}active{% endif %}">Matches</a>
+            <a href="/PointsTable/" class="{% if request.path == '/PointsTable/' %}active{% endif %}">Points Table</a>
+            <a href="/Teams/" class="{% if request.path == '/Teams/' %}active{% endif %}">Teams</a>
+            <a href="/Analytics/" class="{% if request.path == '/Analytics/' %}active{% endif %}">Analytics</a>
+        </div>
+
+    </div>
+
+    <!-- Page Content -->
+    <div class="container">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        &copy; 2026 TATA IPL | Analytics Web Page | By HARISH
+    </div>
+
+</body>
+</html>
